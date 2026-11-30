@@ -1,0 +1,33 @@
+# docker compose up                      the weavesim, on this machine only (http://127.0.0.1:9091); the projects are in ./projects
+# docker compose --profile tools up      weavesim-tools instead (stop the first one): the code generator, the compilers, QEMU and the PLC tools
+# docker compose --profile local-model up   also a model server of your own (Ollama, OpenAI-compatible); you download the model and its licence is yours. Off by default.
+# Set WEAVESIM_UID and WEAVESIM_GID (id -u, id -g) so the projects are yours. Options: WEAVESIM_PORT, WEAVESIM_TAG, WEAVESIM_IMAGE_BASE (the registry path of the images, with a trailing slash).
+x-platform: &weavesim
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:exec
+    - /app/build:exec,uid=${WEAVESIM_UID:-1000},gid=${WEAVESIM_GID:-1000}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${WEAVESIM_UID:-1000}:${WEAVESIM_GID:-1000}"
+  ports: ["127.0.0.1:${WEAVESIM_PORT:-9091}:9091"]
+  volumes: ["./projects:/workspace"]
+  environment:
+    WEAVESIM_VOLUME_HOST: "${PWD:-.}/projects"
+services:
+  platform:
+    <<: *weavesim
+    image: ${WEAVESIM_IMAGE_BASE:-}weavesim:${WEAVESIM_TAG:-latest}
+  weavesim-tools:
+    <<: *weavesim
+    image: ${WEAVESIM_IMAGE_BASE:-}weavesim-tools:${WEAVESIM_TAG:-latest}
+    profiles: ["tools"]
+  local-model:
+    image: ollama/ollama:latest
+    profiles: ["local-model"]
+    volumes: ["ollama:/root/.ollama"]
+    # the assistant's settings then point at http://local-model:11434/v1 and the model you pulled (docker compose exec local-model ollama pull <model>)
+volumes:
+  ollama: {}

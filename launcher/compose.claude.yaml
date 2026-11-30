@@ -1,0 +1,20 @@
+# Your own Claude Code for the assistant (docs/assistant-setup.md, "Use your own Claude Code"). Opt-in: it mounts the claude program (read-only) and its sign-in folder (read-write) into the container,
+# so anything that runs there can read that sign-in. Linux and WSL only.
+#   WEAVESIM_CLAUDE_HOST_BIN=$(readlink -f $(command -v claude)) WEAVESIM_CLAUDE_HOST_DIR=$HOME/.claude docker compose -f compose.yaml -f compose.claude.yaml up
+services:
+  platform:
+    volumes:
+      - "${WEAVESIM_CLAUDE_HOST_BIN:?the claude program, e.g. $(readlink -f $(command -v claude))}:/opt/claude/claude:ro"
+      - "${WEAVESIM_CLAUDE_HOST_DIR:?the claude folder, e.g. $HOME/.claude}:/claude-config"
+    environment:
+      WEAVESIM_CLAUDE_BIN: /opt/claude/claude
+      CLAUDE_CONFIG_DIR: /claude-config
+      HOME: /tmp
+  weavesim-tools:
+    volumes:
+      - "${WEAVESIM_CLAUDE_HOST_BIN:?the claude program}:/opt/claude/claude:ro"
+      - "${WEAVESIM_CLAUDE_HOST_DIR:?the claude folder}:/claude-config"
+    environment:
+      WEAVESIM_CLAUDE_BIN: /opt/claude/claude
+      CLAUDE_CONFIG_DIR: /claude-config
+      HOME: /tmp
