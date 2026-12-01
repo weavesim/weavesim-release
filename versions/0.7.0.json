@@ -1,0 +1,79 @@
+{
+  "v": 1,
+  "channel": "stable",
+  "version": "0.7.0",
+  "released": "2026-12-01",
+  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.7.0",
+  "recipe": {
+    "name": "weavesim-recipe-0.7.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-recipe-0.7.0.tar.zst",
+    "sha256": "1e90c8517fdc23eb23d9f511b8fbc2fdc2c29cb1322c526367f0cd60817d71c4",
+    "size": 1988,
+    "base": "ubuntu:26.04"
+  },
+  "app": {
+    "name": "weavesim-app-0.7.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-app-0.7.0.tar.zst",
+    "sha256": "9a94e93d22d61b56b92a956e7fe2d44d1c2a29e6d870a6d2a6332a09173ca899",
+    "size": 70674253,
+    "size_mb": 67.4
+  },
+  "tools": {
+    "name": "weavesim-tools-0.7.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-tools-0.7.0.tar.zst",
+    "sha256": "4b466d72bbf2a5c67b1d79318fd610a0277a8bab632b1e8db2d5f1d1cd71b07a",
+    "size": 126283,
+    "size_mb": 0.1
+  },
+  "toolchain": {
+    "id": "tc-3",
+    "sha256": "b705d4c6329d134f3d2a00cb719ed887841ea738d8023e40ec7767362a2869da",
+    "size_mb": 138.6,
+    "assets": [
+      {
+        "name": "toolchain-tc-3-beremiz.tar.zst",
+        "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.6.0/toolchain-tc-3-beremiz.tar.zst",
+        "sha256": "a73cccd143caac8170820b4055b5beb7552b83171e15a5dc4ea17ebb15d4187e",
+        "size": 6044854
+      },
+      {
+        "name": "toolchain-tc-3-matiec.tar.zst",
+        "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.6.0/toolchain-tc-3-matiec.tar.zst",
+        "sha256": "5871d86d2d4112b351da15229f94d6000ae0e2a2f8a8b5d1fc9e2a6cc9a55102",
+        "size": 8539077
+      },
+      {
+        "name": "toolchain-tc-3-openplc.tar.zst",
+        "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.6.0/toolchain-tc-3-openplc.tar.zst",
+        "sha256": "677c7d3b15652a072ebd73c96da59f08ea5fc767dd8988ebee5a3a35b0649b4c",
+        "size": 24400169
+      },
+      {
+        "name": "toolchain-tc-3-rumoca.tar.zst",
+        "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.6.0/toolchain-tc-3-rumoca.tar.zst",
+        "sha256": "6da64a7abc8e3791f60f2903b67f8a34516acc8414ca2124a97902d56bc102fd",
+        "size": 24980018
+      },
+      {
+        "name": "toolchain-tc-3-wasi-sysroot.tar.zst",
+        "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.6.0/toolchain-tc-3-wasi-sysroot.tar.zst",
+        "sha256": "63a7153e7e828bd1f2a2370175a0af6471f9b486288fd8aee50d24d899f05d38",
+        "size": 81368463
+      }
+    ]
+  },
+  "requires": {
+    "launcher": "0.6.0",
+    "docker": "classic builder (the engine's build endpoint)"
+  },
+  "data": {
+    "projects": 1,
+    "migrates_from": [],
+    "needs_migration": false
+  },
+  "breaking": false,
+  "security": false,
+  "revoked": [],
+  "min_from": "0.6.0",
+  "sums": "SHA256SUMS"
+}
