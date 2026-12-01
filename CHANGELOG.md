@@ -2,6 +2,31 @@
 
 What each release of the platform brings. The newest is first.
 
+## [0.7.0] - 2026-12-01
+
+An update of 0.6.0 (`weavesim update`). Projects of 0.6.0 open as they are: the dashboard keys added here are optional.
+
+### Added
+- **One time bar for a run.** Above the dashboard, whatever blocks it has: Play, steps, start, end, speed, loop and the moment drive every block together (the charts' cursor, the diagram, 3-D views and scenes, profile charts); the blocks' own players are gone. The shared page has it too. A run drawn again keeps its moment.
+- **The diagram's details: below, beside or hidden, saved in the dashboard.** A switch on the diagram's bar, and a divider with a visible grip for their share of the cell (`[diagram] details` and `details_share`; the operation `set_diagram_details` for the page, the assistant and MCP). A diagram in a wide, low cell is as high as its cell.
+- **Dashboards are chosen, deleted and assigned in the editor**: Delete... in the tree (or the Delete key) removes a dashboard, and *Shown in the runs of* says which scenarios show it.
+
+### Changed
+- **One dashboard component** draws the run, its full screen and the page of a shared link, so all three look the same (the shared page's diagram no longer shrinks when the pointer is on a box).
+- **One way to open a scenario**: from the tree's scenario, dashboard or run, the Scenario list, Reload or a change from outside, a scenario is read, its diagram drawn and its dashboard laid out the same way (a dashboard chosen first in the tree showed no diagram, or the diagram of the scenario open before).
+- **The run page is clearer**: the bars are named Simulate (Run, speed, Pause, Step) and Replay (Play, steps, slider); the dashboards' tabs are a group, with Diagram and Summary beside them; before a run a chart shows its title and signals and "no values yet: press Run"; the busy status says "working...".
+- **Usability of the diagram bar, the dashboard editor, Build, the tree and Undo**: smaller fixes from a walk through every page.
+
+### Fixed
+- The known issue of 0.6.0 "a read-only database account cannot read a publication in a bucket" was the test's, not the platform's: a folder left from an earlier test run. Publishing to a bucket and reading it with a read-only account work.
+- An open Add a component form, or a Remove pressed once, was wiped when the scenario was read again.
+- Two quick changes in Arrange lost the first.
+- Details placed beside the diagram were stacked under its cell, out of sight.
+
+### Known issues
+- **A file saved in an editor may not be seen at once by the assistant's tools**; asking again finds it.
+- **Some panels and status reports can lag behind the page** (timing issues under investigation; nothing is lost).
+
 ## [0.6.0] - 2026-11-29
 
 **A new start.** 0.6.0 is the first release from the new releases repository, [`weavesim/weavesim-release`](https://github.com/weavesim/weavesim-release). Install it fresh: there is no update to it from an earlier release, and the old releases repository is retired. Projects made with 0.5.0 or earlier are not supported: some of their files are in formats that changed (below) and are not converted. Start new projects, or copy their models and sources into a new one.

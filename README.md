@@ -2,7 +2,7 @@
 
 Release notes, the launcher, and the update manifest for the platform. This repository holds **no source code**. The only image published is the small installer, `ghcr.io/weavesim/platform-installer`; the platform's own image is built on your machine from the release's files.
 
-> **Status:** [0.6.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.6.0) is out: the first release from this repository. It is an early release: only Linux with Docker and Podman have been tried. Earlier releases (from the old releases repository) do not update to it: install it fresh.
+> **Status:** [0.7.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.7.0) is out (`weavesim update` from 0.6.0). It is an early release: only Linux with Docker and Podman have been tried. Earlier releases (from the old releases repository) do not update to it: install it fresh.
 
 ## Install
 
