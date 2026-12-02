@@ -1,28 +1,28 @@
 {
   "v": 1,
   "channel": "stable",
-  "version": "0.7.0",
-  "released": "2026-12-01",
-  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.7.0",
+  "version": "0.8.0",
+  "released": "2026-12-02",
+  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.8.0",
   "recipe": {
-    "name": "weavesim-recipe-0.7.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-recipe-0.7.0.tar.zst",
-    "sha256": "1e90c8517fdc23eb23d9f511b8fbc2fdc2c29cb1322c526367f0cd60817d71c4",
+    "name": "weavesim-recipe-0.8.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-recipe-0.8.0.tar.zst",
+    "sha256": "ec6234abce585e7cba4d53403e0b4db554ed980a392fb314d339bcd9937455c5",
     "size": 1988,
     "base": "ubuntu:26.04"
   },
   "app": {
-    "name": "weavesim-app-0.7.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-app-0.7.0.tar.zst",
-    "sha256": "9a94e93d22d61b56b92a956e7fe2d44d1c2a29e6d870a6d2a6332a09173ca899",
-    "size": 70674253,
+    "name": "weavesim-app-0.8.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-app-0.8.0.tar.zst",
+    "sha256": "4f94e2bb130960cf4801a51eecdfecfb4f95e1393bfadda3a2997f6579dea0ad",
+    "size": 70693275,
     "size_mb": 67.4
   },
   "tools": {
-    "name": "weavesim-tools-0.7.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.7.0/weavesim-tools-0.7.0.tar.zst",
-    "sha256": "4b466d72bbf2a5c67b1d79318fd610a0277a8bab632b1e8db2d5f1d1cd71b07a",
-    "size": 126283,
+    "name": "weavesim-tools-0.8.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-tools-0.8.0.tar.zst",
+    "sha256": "e827feec7888827a3dc1778a0672bf4d0cb6519d20dbbe43b3275bf458a29154",
+    "size": 126304,
     "size_mb": 0.1
   },
   "toolchain": {
