@@ -1,10 +1,21 @@
-END-USER LICENCE FOR THE PLATFORM
+MIT License
 
-Copyright (c) the owner of the platform. All rights not granted here are reserved.
+Copyright (c) 2026 weavesim
 
-1. Use. You may run the platform in this image, for any purpose, at no charge.
-2. No redistribution or modification. You may not redistribute the platform or its parts, or modify them, except where the law forbids this restriction. Reading, studying or taking apart the platform's programs for your own understanding is not restricted by this licence.
-3. Third-party components. The image also holds software of others (the libraries and programs named in THIRD_PARTY and in the licence files under /usr/share/doc and /licenses). Each keeps its own licence. Nothing in this licence restricts the rights those licences give you, and the restrictions in section 2 do not apply to them.
-4. Your data. The projects, models, scenarios and results on your volume are yours. The platform sends nothing anywhere unless you ask it to.
-5. No warranty. The platform is provided as it is, without warranty of any kind, and its owner is not liable for any loss from its use, to the extent the law allows.
-6. Names. The platform's name and marks stay with the owner.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
