@@ -1,28 +1,28 @@
 {
   "v": 1,
   "channel": "stable",
-  "version": "0.8.0",
-  "released": "2026-12-02",
-  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.8.0",
+  "version": "0.9.0",
+  "released": "2026-12-10",
+  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.9.0",
   "recipe": {
-    "name": "weavesim-recipe-0.8.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-recipe-0.8.0.tar.zst",
-    "sha256": "ec6234abce585e7cba4d53403e0b4db554ed980a392fb314d339bcd9937455c5",
+    "name": "weavesim-recipe-0.9.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-recipe-0.9.0.tar.zst",
+    "sha256": "d6f9ce1f3c0cde25d4c881bc75c7698183e3647e605ad032fdcd8253f2072858",
     "size": 1988,
     "base": "ubuntu:26.04"
   },
   "app": {
-    "name": "weavesim-app-0.8.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-app-0.8.0.tar.zst",
-    "sha256": "4f94e2bb130960cf4801a51eecdfecfb4f95e1393bfadda3a2997f6579dea0ad",
-    "size": 70693275,
-    "size_mb": 67.4
+    "name": "weavesim-app-0.9.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-app-0.9.0.tar.zst",
+    "sha256": "c00cc943873b98dc032eb517aa09e8ea628a519bcb9b49abaed8f46702595179",
+    "size": 71112746,
+    "size_mb": 67.8
   },
   "tools": {
-    "name": "weavesim-tools-0.8.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.8.0/weavesim-tools-0.8.0.tar.zst",
-    "sha256": "e827feec7888827a3dc1778a0672bf4d0cb6519d20dbbe43b3275bf458a29154",
-    "size": 126304,
+    "name": "weavesim-tools-0.9.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-tools-0.9.0.tar.zst",
+    "sha256": "76259cf39ccee6650b621b5170dba46f70c3c0dfe616d7f6d63f315d4468eba0",
+    "size": 126713,
     "size_mb": 0.1
   },
   "toolchain": {
@@ -67,11 +67,9 @@
     "docker": "classic builder (the engine's build endpoint)"
   },
   "data": {
-    "projects": 1,
-    "migrates_from": [],
-    "needs_migration": false
+    "projects": 1
   },
-  "breaking": false,
+  "breaking": true,
   "security": false,
   "revoked": [],
   "min_from": "0.6.0",
