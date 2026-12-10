@@ -21,7 +21,8 @@ With **Podman**, start its socket once first: `systemctl --user enable --now pod
 ## What is here
 
 - `CHANGELOG.md`: the release notes.
-- `LICENSE`: the end-user licence. The platform is free to use under it.
+- `LICENSE`: MIT, for the files in this repository (the launcher, the Compose files and the guides).
+- `LICENSE-RELEASES.txt`: the end-user licence for what is downloaded or built from a release (the release files and the images, including the installer image). The MIT licence does not cover them. The platform is free to use under it.
 - `launcher/`: the `weavesim` script that starts, stops and updates the platform (Linux and macOS; Windows has no installer commands yet).
 - `cosign.pub`: the public keys that sign each release's manifest and `SHA256SUMS`.
 - `docs/`: install (with update, mirrors and verifying a release) and migrate guides.
