@@ -1,28 +1,28 @@
 {
   "v": 1,
   "channel": "stable",
-  "version": "0.9.0",
-  "released": "2026-12-10",
-  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.9.0",
+  "version": "0.10.0",
+  "released": "2026-12-15",
+  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.10.0",
   "recipe": {
-    "name": "weavesim-recipe-0.9.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-recipe-0.9.0.tar.zst",
-    "sha256": "d6f9ce1f3c0cde25d4c881bc75c7698183e3647e605ad032fdcd8253f2072858",
+    "name": "weavesim-recipe-0.10.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.10.0/weavesim-recipe-0.10.0.tar.zst",
+    "sha256": "398d27c9763bd34981e26f15fa979b93df36a462dcdf0c9c317bf8dd0b9780ef",
     "size": 1988,
     "base": "ubuntu:26.04"
   },
   "app": {
-    "name": "weavesim-app-0.9.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-app-0.9.0.tar.zst",
-    "sha256": "c00cc943873b98dc032eb517aa09e8ea628a519bcb9b49abaed8f46702595179",
-    "size": 71112746,
-    "size_mb": 67.8
+    "name": "weavesim-app-0.10.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.10.0/weavesim-app-0.10.0.tar.zst",
+    "sha256": "59bb14a4c72b4fe922ac7edd6f6a5c00e20cfca65795e8d04fa84356da0e5edb",
+    "size": 71823622,
+    "size_mb": 68.5
   },
   "tools": {
-    "name": "weavesim-tools-0.9.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.9.0/weavesim-tools-0.9.0.tar.zst",
-    "sha256": "76259cf39ccee6650b621b5170dba46f70c3c0dfe616d7f6d63f315d4468eba0",
-    "size": 126713,
+    "name": "weavesim-tools-0.10.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.10.0/weavesim-tools-0.10.0.tar.zst",
+    "sha256": "d7bf189a8f700cefc85aba5a7a283ee797bcb50bea4a970c3c2d75365f5ea8e8",
+    "size": 126757,
     "size_mb": 0.1
   },
   "toolchain": {
@@ -69,7 +69,7 @@
   "data": {
     "projects": 1
   },
-  "breaking": true,
+  "breaking": false,
   "security": false,
   "revoked": [],
   "min_from": "0.6.0",
