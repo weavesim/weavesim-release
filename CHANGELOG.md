@@ -2,6 +2,31 @@
 
 What each release of the platform brings. The newest is first.
 
+## [0.10.0] - 2026-12-15
+
+An update of 0.9.0 (`weavesim update`). **It adds; nothing was removed or renamed in the file formats or the tools**: a project of 0.9.0 opens as it is. The one rule that is new for existing files is under *Changed*.
+
+Live data you can read, filter and keep: rows that a feed hands over are held by key, drawn only as far as they are in view, and can be recorded and played back.
+
+### Added
+- **Live rows are kept by key.** A source with a table of rows (ships, cities, machines) keeps the latest row of each key and a bounded history in a store the server queries in place. A full table says what it lost, by a rule that is a setting; a cut answer says how many rows matched.
+- **Blocks that draw only what is in view.** A block of a saved query draws the rows in view, sorts them, and says how long it has waited, what failed and what was cut. Blocks that draw a series for each key (charts, maps, 3-D views) are thinned by the server and share one time cursor. A map draws at most `max_points` by a named order, with sizes and labels that fit, and its view is snapped outward to a grid on a shared link.
+- **Controls on a block.** A block gives the parameters of its query a value, a config value or a control for the viewer, kept by the viewer and saved as the default view (`set_param_default` makes a control start somewhere else for everyone, in one edit of the dashboard). A **key picker** lists a query's keys, searchable, one or many. Options can come from a query and parameters can depend on each other; `IN (:list)` binds one value for each item. A shared link sets only the controls.
+- **A saved query declares its columns** and is held to them; a query's parameters have the types and checks of config values (choice, list, limits, labels). A statement reads only the tables it names, and the blocks of one query share one request a beat.
+- **A source says which parameters its request applies**, from a config; the platform applies every other one and says it was late, with the rows read and kept. A database source says what its last poll returned, how many matched and whether the row cap cut it.
+- **A config can take its rows from a saved query** (`rows_query`, `max_rows`): the server keeps them in the project's `.platform/config-rows` (never as a project file) and the keys are the instances. A keyed chart draws what the run simulated for each key beside what the query holds.
+- **Recordings.** A source can keep the rows it hands to its consumers (the processed tap) or what its producer sent (the raw tap) with the definition it was read with, in segments (Parquet once full) bounded by size and age, both settings. A **recording source** plays what another source kept, in event-time order at a speed you set, with a start, a window and a loop; rows it played are said to be replayed, with the hash of what the recording held, and a run made of replayed rows names the recording and its hash in its manifest. A raw replay converts again what the producer sent, with the definition kept in the recording or the source file as it is now.
+- **Compare, payload and aggregates.** The **Live data** tab reads a recorded source back: what a conversion gives against what was handed over, row by row and key by key with the largest differences; the raw payload beside the converted row for a key and a time; and what the bounds took. **`read_recording`** is the same as one read-only tool (`compare`, `payload` or `aggregates`; the source is named, not a path). A window can be pinned so that the bounds keep it, and the rows a recording lets go are kept as an aggregate for each key and time bucket.
+- **`[rows.dataset]` in a source** declares the roles of a table's columns (key, time, value ...), is checked against them, and is kept in the manifest of the recording.
+- **Settings** for the row ceiling of a saved query, the defaults of keyed blocks, and the bounds of the tables and the history (`query.row_ceiling`, `block.series_default`, `block.points_default`, `live.table_rows_default` and `_ceiling`, `live.history_rows_default` and `_ceiling`), set in the Limits section of the Live data tab; a file that asks for more than a ceiling is refused with the ceiling in the message. `record-failed` is a new message code.
+- **A short tour** of what weavesim does, in `docs/tour.md` of this repository and linked from its front page: text diagrams, and examples that the guide's own test runs. The README of this repository now says what weavesim is.
+- **Chapter 18 of the guide, "The examples that come with weavesim"**: every example project that a new server holds, which scenario to run first and what to look at, with four pictures made from the page.
+
+### Changed
+- **Six column names are reserved** in the `[[rows]]` table of a source: `_time`, `_quality`, `_key`, `_t`, `_heard` and `_seq` are the table's own, and a column with one of them is refused with `rows-column-reserved`.
+- **The guide says how to connect an agent client and what to do when it does not.** Chapter 12 has "An agent client (MCP) does not connect" (`token-refused` when no token or an old one is sent, `role-refused`, `no-project`); chapter 14 says the session token is needed on every request, the first included, and that the page's address is not the MCP address; chapter 11 and the Agent tools tab point to it, with the `claude mcp add` command.
+- **The install guide, the tour and the public README say which machines weavesim runs on**: Linux on x86-64 with Docker (Podman tried by hand), Windows through WSL 2 (not tried), no arm64 images, macOS not tried. A check keeps them equal to the install guide.
+
 ## [0.9.0] - 2026-12-10
 
 An update of 0.8.0 (`weavesim update --yes`). **It breaks things: read the parts marked Changed and Removed before you update.** Projects are not migrated: forms that changed (sets, `drive`, workflows and rules, the dashboard grid) have to be rewritten, and projects kept only in the browser are no longer read.
