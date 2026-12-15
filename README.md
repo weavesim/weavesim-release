@@ -26,13 +26,13 @@ A workbench for modelling and simulating systems, on your own machine. The syste
 
 **[A five-minute tour](docs/tour.md)** · [Install](docs/install.md) · [Release notes](CHANGELOG.md)
 
-> **Status:** [0.9.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.9.0) is out. It changes things that older releases did: read the release notes before you update, and update with `weavesim update --yes`. It is an early release: only Linux with Docker and Podman have been tried.
+> **Status:** [0.9.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.9.0) is out. It changes things that older releases did: read the release notes before you update, and update with `weavesim update --yes`. It is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman. There are no arm64 images yet.
 
 This repository holds the release notes, the launcher, and the update manifest. The only image published is the small installer, `ghcr.io/weavesim/weavesim-installer`; the platform's own image is built on your machine from the release's files.
 
 ## Install
 
-You need Docker or Podman. Then, in a terminal:
+You need a Linux machine with an x86-64 processor, with Docker or Podman. On Windows, run it inside WSL 2, which is Linux (not tried yet). Then, in a terminal:
 
 ```
 mkdir -p ~/bin
@@ -49,7 +49,7 @@ With **Podman**, start its socket once first: `systemctl --user enable --now pod
 - `CHANGELOG.md`: the release notes.
 - `LICENSE`: MIT, for the files in this repository (the launcher, the Compose files and the guides).
 - `LICENSE-RELEASES.txt`: the end-user licence for what is downloaded or built from a release (the release files and the images, including the installer image). The MIT licence does not cover them. The platform is free to use under it.
-- `launcher/`: the `weavesim` script that starts, stops and updates the platform (Linux and macOS; Windows has no installer commands yet).
+- `launcher/`: the `weavesim` script that starts, stops and updates the platform (written for Linux and macOS, tested on Linux x86-64 only; on Windows, use it inside WSL 2).
 - `cosign.pub`: the public keys that sign each release's manifest and `SHA256SUMS`.
 - `docs/`: the tour, and the install guide (with update, mirrors and verifying a release).
 - GitHub Releases: the release's files, `latest.json` and `SHA256SUMS` with their signatures.
