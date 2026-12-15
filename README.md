@@ -26,7 +26,7 @@ A workbench for modelling and simulating systems, on your own machine. The syste
 
 **[A five-minute tour](docs/tour.md)** · [Install](docs/install.md) · [Release notes](CHANGELOG.md)
 
-> **Status:** [0.9.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.9.0) is out. It changes things that older releases did: read the release notes before you update, and update with `weavesim update --yes`. It is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman. There are no arm64 images yet.
+> **Status:** [0.10.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.10.0) is out. Update with `weavesim update`. It is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman. There are no arm64 images yet.
 
 This repository holds the release notes, the launcher, and the update manifest. The only image published is the small installer, `ghcr.io/weavesim/weavesim-installer`; the platform's own image is built on your machine from the release's files.
 
