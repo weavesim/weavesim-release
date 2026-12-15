@@ -191,6 +191,6 @@ A project is a folder. Nothing needs a Save button, and Undo, Redo and a full Hi
 
 ## Try it
 
-You need Docker or Podman on Linux or macOS. The README has the install commands. The first `weavesim update` builds the platform on your machine and `weavesim up` starts it and prints the address. The examples that come with weavesim are copied into your projects folder the first time it starts, and **New project**, **Starter** makes a small tank model that runs on the first click.
+You need a Linux machine with an x86-64 processor, with Docker or Podman. On Windows, run it inside WSL 2, which is Linux (not tried yet). The README has the install commands. Nothing else is supported yet: there are no arm64 images (so no Apple-silicon Mac and no arm server), and macOS has not been tried. The first `weavesim update` builds the platform on your machine and `weavesim up` starts it and prints the address. The examples that come with weavesim are copied into your projects folder the first time it starts, and **New project**, **Starter** makes a small tank model that runs on the first click.
 
-Weavesim is an early release: only Linux with Docker and Podman have been tried.
+Weavesim is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman.
