@@ -7,10 +7,10 @@ A workbench for modelling and simulating systems, on your own machine. The syste
   (Modelica, C)   |
                   +--> scenario --> run --> dashboard
   inputs ---------+     (what is      |     (charts, diagram,
-  (replayed data,        wired to      |      3-D views, maps)
-   live values)          what)         |
-                                       +--> compare with a recording,
-                                            fit the settings to it
+  (replayed data,        wired to     |      3-D views, maps)
+   live values)          what)        |
+                                      +--> compare with a recording,
+                                           fit the settings to it
 
   device or service --> source file --> live values --> shadow
   (Modbus, MQTT, OPC UA,                 with their      the model runs beside the real
