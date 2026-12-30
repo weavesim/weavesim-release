@@ -1,10 +1,11 @@
 # weavesim
 
-A workbench for modelling and simulating systems, on your own machine. The systems are often physical (a tank, a chiller, a battery charger, a solar pump), but anything that produces numbers over time works: sensors, databases, a weather service, a feed of ships. You use it from a browser, from a built-in assistant, or from a terminal agent over MCP. Everything you make is a plain file in a folder.
+A workbench for modelling and simulating systems, on your own machine. The systems are often physical (a tank, a chiller, a battery charger, a solar pump), but anything that produces numbers over time works: sensors, databases, a weather service, a feed of ships. So does anything in which things happen at moments: a queue, a repair crew, payments on a network, a cluster of servers. You use it from a browser, from a built-in assistant, or from a terminal agent over MCP. Everything you make is a plain file in a folder.
 
 ```
   models ---------+
-  (Modelica, C)   |
+  (Modelica, C,   |
+   events)        |
                   +--> scenario --> run --> dashboard
   inputs ---------+     (what is      |     (charts, diagram,
   (replayed data,        wired to     |      3-D views, maps)
@@ -19,6 +20,9 @@ A workbench for modelling and simulating systems, on your own machine. The syste
 ```
 
 - Describe parts of a system as models, put them in a scenario, run it and look at the results.
+- Model things that happen at moments, in tables or on a network, with a short script; see every event, what it changed and why another was refused.
+- Let a study run a scenario many times to find the best choice within your limits, and test it on data it was not chosen on. Forecast what is likely to come, and run a scenario on that.
+- Show it: networks, events played one after the other, runs side by side, charts, maps and 3-D views, and a story that explains a run step by step, on a link you can share.
 - Compare the simulation with a recording of the real system, and fit its settings to it.
 - Run the model beside live data (Modbus, MQTT, OPC UA, web services, Postgres) and get an alarm when they drift apart.
 - Ask the built-in assistant to build and check things, or let a terminal agent work on your projects.
@@ -26,7 +30,7 @@ A workbench for modelling and simulating systems, on your own machine. The syste
 
 **[A five-minute tour](docs/tour.md)** · [Install](docs/install.md) · [Release notes](CHANGELOG.md)
 
-> **Status:** [0.10.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.10.0) is out. Update with `weavesim update`. It is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman. There are no arm64 images yet.
+> **Status:** [0.11.0](https://github.com/weavesim/weavesim-release/releases/tag/v0.11.0) is out. It changes things that older releases did: read the release notes before you update, and update with `weavesim update --yes`. It is an early release: only Linux on x86-64 has been tried, with Docker, and by hand with Podman. There are no arm64 images yet.
 
 This repository holds the release notes, the launcher, and the update manifest. The only image published is the small installer, `ghcr.io/weavesim/weavesim-installer`; the platform's own image is built on your machine from the release's files.
 
