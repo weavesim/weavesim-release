@@ -12,10 +12,16 @@ x-platform: &weavesim
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   user: "${WEAVESIM_UID:-1000}:${WEAVESIM_GID:-1000}"
-  ports: ["127.0.0.1:${WEAVESIM_PORT:-9091}:9091"]
+  # (other machines: WEAVESIM_BIND=0.0.0.0, which speaks TLS; `docker compose logs` prints the link that signs a browser in)
+  ports: ["${WEAVESIM_BIND:-127.0.0.1}:${WEAVESIM_PORT:-9091}:9091"]
   volumes: ["./projects:/workspace"]
   environment:
     WEAVESIM_VOLUME_HOST: "${PWD:-.}/projects"
+    WEAVESIM_NETWORK: "${WEAVESIM_NETWORK:-}"
+    WEAVESIM_PUBLIC_BIND: "${WEAVESIM_BIND:-127.0.0.1}"
+    WEAVESIM_PUBLIC_PORT: "${WEAVESIM_PORT:-9091}"
+    # (with WEAVESIM_NETWORK=1: the names and addresses of this machine, for the certificate, commas between them)
+    WEAVESIM_TLS_NAMES: "${WEAVESIM_TLS_NAMES:-}"
 services:
   platform:
     <<: *weavesim
