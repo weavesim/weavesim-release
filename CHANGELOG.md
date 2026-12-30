@@ -2,6 +2,33 @@
 
 What each release of the platform brings. The newest is first.
 
+## [0.12.0] - 2026-12-30
+
+An update of 0.11.0 (`weavesim update`). **It breaks nothing**, but some numbers change: read *Changed*. **Stop no longer ends the server, and TypeScript models work again on an installed weavesim.**
+
+
+### Changed
+- **How likely something is, by a forecast, is corrected by its past.** `ask_forecast` asks the same question of the forecasts of the past and sees how often it came. Its `share` is now the corrected chance (`counted` is the plain count), and rules that ask a forecast read it: a rule may fire less often than before. `doubt.corrected = false` in the forecast's file turns it off.
+- **The numbers of a run reach its end.** `final`, `min` and `max` in summaries, comparisons, what-ifs and studies include the state at the end of the run; before, they stopped at the last row of the log. Means and the rows are as they were.
+- **The assistant and MCP clients find the tools for event models, networks, forecasts, studies and pictures of a run from a plain question**; `find_tools` searches the words people use.
+
+### Fixed
+- **Stop no longer ends the server.** Cancelling a running call (Stop on a run, or a cancel by the assistant or an MCP client) ended the whole weavesim process, and with it every other run and
+  connection. It was so in every release from 0.4.0. The shipped program now ends that call alone, and the release test presses Stop on the shipped image.
+- The fields for an address the server may connect to keep the cursor when the *Find a device* panel draws itself again; what was being typed could be lost.
+- **JavaScript (TypeScript) models check and run again on an installed weavesim.** The image that `weavesim update` builds held the TypeScript compiler but did not say where it is, so checking such a model, or running a scenario with one, failed with `tsc: No such file or directory`. This was so in the released images before 0.12.0.
+- The assistant's prompts stay with the chat they were written in: queued prompts are there when the chat is opened again, a question that is slow to go is no longer sent to a chat opened meanwhile, and a refusal is told in its own chat. The tab of a chat says how many prompts wait in it.
+- A question the server refuses no longer stands in the conversation as if it had been asked.
+- A scenario saved to the project is known as saved: later changes made outside are shown in the editor instead of being written over by the old text. The changes made by hand during the run are then in the editor too, once.
+- A page or a recording that follows a fast shadow with a short history no longer loses rows between two reads.
+- An Undo of a save is shown in the open scenario; typing while a file is being saved no longer raises a false "file changed" warning; "(my own)" model text stays with its project.
+- The page refused every question to the assistant ("Your unsaved edits could not be saved") after the files of the open model were removed from the project's folder.
+
+### Known issues
+- The possible futures of a forecast have more peaks than the past does, which matters where a scenario or a study runs on them.
+- The City weather example shows model warnings, and "now 0°" on its map when it has no measured value.
+- Not tried: `weavesim connect` over a real SSH connection, `weavesim.cmd` on Windows, and reaching the page from a second physical machine.
+
 ## [0.11.0] - 2026-12-30
 
 An update of 0.10.0 (`weavesim update --yes`). **It breaks things: read the parts marked breaking before you update.** The page and every program now need the access key, so **download the launcher again** after updating. The tools of the machine are new, so this update downloads more than usual (about 210 MB).
