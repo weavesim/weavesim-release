@@ -1,28 +1,28 @@
 {
   "v": 1,
   "channel": "stable",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "released": "2026-12-30",
-  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.11.0",
+  "notes_url": "https://github.com/weavesim/weavesim-release/releases/tag/v0.12.0",
   "recipe": {
-    "name": "weavesim-recipe-0.11.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.11.0/weavesim-recipe-0.11.0.tar.zst",
-    "sha256": "fdd9090ba00df634a5981ff103d487188882ef0dc7b7a1b24f622da0ae247266",
-    "size": 1987,
+    "name": "weavesim-recipe-0.12.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.12.0/weavesim-recipe-0.12.0.tar.zst",
+    "sha256": "e92adb1d82745368dd85e63a7fffc87156cd91fbc932e1ded55aaebaa7bf6c16",
+    "size": 2000,
     "base": "ubuntu:26.04"
   },
   "app": {
-    "name": "weavesim-app-0.11.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.11.0/weavesim-app-0.11.0.tar.zst",
-    "sha256": "66a6b9b179d5d4fd706415ebaf3249de0f12af034e1ea65b09f6b2d685996a2a",
-    "size": 83323365,
-    "size_mb": 79.5
+    "name": "weavesim-app-0.12.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.12.0/weavesim-app-0.12.0.tar.zst",
+    "sha256": "0e7aae85ab689ffb034900eff04fa4228605ad838253111a5d0e6e354f8c494e",
+    "size": 91318175,
+    "size_mb": 87.1
   },
   "tools": {
-    "name": "weavesim-tools-0.11.0.tar.zst",
-    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.11.0/weavesim-tools-0.11.0.tar.zst",
-    "sha256": "6815c08ac795d5e7fff87036b520fe7323e4939430d01424595298d77252958a",
-    "size": 132149,
+    "name": "weavesim-tools-0.12.0.tar.zst",
+    "url": "https://github.com/weavesim/weavesim-release/releases/download/v0.12.0/weavesim-tools-0.12.0.tar.zst",
+    "sha256": "cfe0a09b07a449ee626ae63ebe6283b9abc4c87dd8982384c5cdb4a018bbee7c",
+    "size": 132310,
     "size_mb": 0.1
   },
   "toolchain": {
@@ -69,7 +69,7 @@
   "data": {
     "projects": 1
   },
-  "breaking": true,
+  "breaking": false,
   "security": false,
   "revoked": [],
   "min_from": "0.6.0",
