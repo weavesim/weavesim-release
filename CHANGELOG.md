@@ -2,6 +2,153 @@
 
 What each release of the platform brings. The newest is first.
 
+## [0.11.0] - 2026-12-30
+
+An update of 0.10.0 (`weavesim update --yes`). **It breaks things: read the parts marked breaking before you update.** The page and every program now need the access key, so **download the launcher again** after updating. The tools of the machine are new, so this update downloads more than usual (about 210 MB).
+
+Models made of events, studies that look for the best choice, forecasts, and pictures that show a run: networks, the events one after the other, comparisons, charts over rows and stories.
+
+### Changed
+- **Signing in** (**breaking**). The page and every program need the access key of the projects folder; the server prints a link that signs a browser in. An agent client set up with `curl .../api/v1/session` sends the key instead.
+- **After updating, download the launcher again** (step 2 of [docs/install.md](https://github.com/weavesim/weavesim-release/blob/main/docs/install.md)): `weavesim update` does not replace it, and the old one has no `key` command and prints a link without the key. Until then, `weavesim logs` shows the link, and the key is in `.platform/access-key` of the projects folder.
+- **Other machines are served over TLS only.** An update turns it on for a server that was published to the network; run `weavesim --open up` again with the new launcher, so that the certificate names your machine.
+- **A dashboard wider than the run's area narrows its columns (to 6 px) instead of scrolling sideways;** rows keep their height, so a block is now narrower in a narrow pane than in full screen.
+- **Rumoca is v0.11.1** (the fork's branch `platform-0.11.1`; before: v0.10.4 with seven patches). The fork carries three changes now: a restart of a session with new first values of its inputs, instances shared by the sessions of one model, and one scratch memory for all modules (without the last two the page runs out of WebAssembly memory). A new toolchain, `tc-4`.
+- **A syntax error is `syntax-error`** where the engine now names the unexpected word (it was `compile-error`).
+- **The generated C of the example projects is regenerated** with v0.11.1; a project that commits generated C has to regenerate and validate it.
+- **The code generator no longer refuses a long chain of assigned variables** (the `expansion` rule of the controller subset is gone): v0.11.1 writes such a chain in C that grows with its length, not exponentially.
+- **The plate, block and `chiller_vsd` examples drop their engine workarounds.** The plate and block means are `sum(T)`, without running sums. `chiller_vsd` reads its inputs directly in its decisions, without following states, so its outputs `cmdF` and `enF` are gone.
+
+### Removed
+- **The tools `create_rigid_model`, `create_body_model`, `create_shape_model` and `create_scene_model`** (**breaking** for a client that calls them by name). Each did one kind of case. What they made is made with the general tools: `create_model` with `copy_of: "platform:<model>"` and `parameters`, `edit_scenario` and `edit_dashboard`.
+
+### Added
+- **Event models** (a model of kind `event`): tables, networks of nodes and links, events in time order, limits and checks that hold after every event or undo it, formulas, path rules, and a TypeScript handler. They run beside Modelica, C and JavaScript models, over a history, a live stream or a folder of files, and go on after a crash with nothing lost or taken twice. The kind `network` has its own file, page and tools (`describe_network`, `save_network`, `edit_network`); `save_event_model`, `check_event_model` and `try_event` are for the model.
+- **Studies** (`<name>.study.toml`): which numbers, names or members of a set are best for an aim within limits, tested on data that was kept back, with chance counted. A study can stop and go on, watch new data and suggest (it writes nothing by itself). `save_study`, `check_study`, `run_study`, `read_study`.
+- **A search method of your own** in a study (`<name>.method.toml` with TypeScript), and `compare_methods`, which says which differences are more than chance.
+- **Forecasts** (`<name>.forecast.toml`): the method is chosen by trial on the past beside a simple rule, with a band, possible futures and causes that a person accepts; a service or a table from outside can take part. A scenario, a study and a workflow can go by one, and the server keeps it up to date. `save_forecast`, `check_forecast`, `run_forecast`, `read_forecast`, `ask_forecast`, `propose_cause`, `accept_cause`.
+- **A model checked on many made-up cases** (`try_many_cases`, **Many cases** on the page of a model, `[many]`, `[always]`, `[when]` and `[same_as]` in a test file): the smallest case that breaks a rule is shown.
+- **Examples** `epidemic`, `repair-crew`, `payments`, `deliveries` and `pod-scaling`; three new chapters of the user guide.
+- **`payments` as in a real payment channel network** (`hard_day`): payments that take time and lock what is on its way, balances that the one who pays does not know, and payments in parts, each a parameter; and `buy_incoming`, a study of how much incoming capacity a new node should buy. The user guide has the pattern for anything that takes time and may fail on the way.
+- **The tour and Getting started** tell of event models, networks, studies, forecasts, pictures and stories.
+- **Pictures of a network** (`[[network]]` of a dashboard, `show_network`): the whole, its groups or the details around a node; colour, size and width by a column or a formula; places, layers or a layout by the links; the way an event took.
+- **The events of a run one after the other** (`play = true`, `show_events`): step, play and go to one, with what it changed and why others were refused. A model records its tables and ways by default, up to a number of rows that is a setting.
+- **Things side by side** (`[[compare]]`, `show_comparison`): moments, runs, changed settings or the choices of a study, with what is different.
+- **Charts over rows** (`[[plot]]`, `show_chart`): how values are spread, two numbers against each other, a number for each group, flows, small multiples; of a run's tables, a saved query, a study, a forecast or a dataset.
+- **Stories** (`<name>.story.toml`, `save_story`, `show_story`): a run explained step by step, a sentence beside a picture. Its numbers come from the run and cannot be typed. An assistant's sentences are drafts until a person keeps them.
+- **A share link shows a story**, and a shared dashboard its networks, events, comparisons and charts, tables and maps. Who opens it chooses how a picture is looked at and runs nothing.
+- **A run that goes on** (a shadow) is read by every tool that reads a run.
+- **What has to be made first is offered where it is missing.** A comparison, a chart, a story or a scenario that needs a study or a forecast which this copy of the project has not made has a button for it; the error of the tools has `make`, the tool and the file.
+- **A run knows every column of its network's file**, also those the model does not use: a picture by place, a chart by kind.
+- **A rule can ask a forecast.**
+- **Forecasts, search methods and saved queries can be renamed**, and a workflow or rules file follows a rename or a move of what it names; a delete of what it uses is refused. An approved workflow that is changed so needs its approval again.
+- **Ready models of the platform**, copied with `create_model` (`copy_of: "platform:rigid_body"`, `water_body`, `sphere`, `cylinder`, `torus`, `sheet`, `scattered_places`, `rising_bubbles`) with the copy's own parameter values; `find_example` names them with their parameters.
+- **`edit_dashboard` builds a 3-D scene**: `add_entity3d`, `edit_entity3d`, `delete_entity3d`.
+- **A saved test may set an array parameter** (`[test.params]`).
+- **An array parameter can be set** by `edit_model` `set_value` and overridden in `simulate_model` `params`.
+- **`simulate_model` takes an array by its name** in `signals`: `pos` gives `pos[1]`, `pos[2]`, `pos[3]`.
+- **The dashboard editor has forms for a profile chart, a table, a map and a 3-D scene**, to add, change and delete them; `edit_dashboard` has the same operations (`add_table`, `edit_table`, `add_scene3d`, `edit_map` and their pairs).
+- **A dashboard can name its profile chart** (`[[profile]]`: the shape of an array, point by point, at the moment the time bar is at).
+- **A `csv_tail` source reads many more times**: a date and a time in two columns, day-first and other patterns, epoch seconds, milliseconds or microseconds, a spreadsheet serial, and a time zone for times that carry none (`time_column`, `time_format`, `time_zone`, `on_bad_time`).
+- **A table of live rows that was full says what it lost**: a saved query answers `tables_cut`, `list_sources` carries the tables, and a table or map block shows it next to the row count.
+
+### Fixed
+- **A source whose login is refused is no longer shown as connected** for the moment before its connection is closed.
+- **Play of a run's events takes the time that was chosen.** It went through every event, 4 a second, whatever the run's time bar said: a day of payments took 18 minutes. It has "whole run in 10 s" to "5 min" now, by the clock, and the run's time bar sets it too; a run with many events begins so. At so many events a second it says how long that takes. `play_in_s` of a `[[network]]` sets it. The time bar of keyed charts goes by the clock too.
+- **Whole, Groups and Detail answer the press at once**, and say that the picture is on its way when it takes longer than a moment.
+- **Pictures, charts and events of a run come much faster.** The first picture of each level read every recorded moment by itself (4.5 s for `deliveries`, now 0.15 s, and the next level a few ms); a chart started a process for each of its questions (0.4 s, now 0.1 s). A comparison whose moments are fixed is not asked for again while the time bar moves, and the page reads the runs of the open project only.
+- **An event model runs in about 70 % of the time** (`payments` `hard_day`, 106,216 events: 12.1 s, now 8.6 s), with the same results.
+- **What is typed in the allowlist of a source stays** when its card is drawn again at that moment; letters were lost, and an empty allowlist could be saved.
+- A shadow that is opened while the one before it is still being saved stays open; the end of the save closed it.
+- The PLC stage of code generation gives the two servers of the runtime ports that differ; once in many thousand runs they had the same one and the run ended after a minute.
+- **A job that still runs keeps its record and its folder** in the server: they were removed when 100 newer jobs of the project had ended, which a forecast that is often made anew reaches while a long study runs.
+- **A help file of another shape** (`[item]` where `[[item]]` belongs) no longer keeps the dashboards of all projects from being shown.
+- **The run on the page follows its dashboard.** A chart or a 3-D view that an assistant or another client added was missing until the next run, and a dashboard changed while a run went on held its charts still until the end.
+- **What is said under a scenario's text is of the text there is**, and the help in a diagram's details stays when a file of the project changes.
+- **The time axis of a long run** has as many labels as fit, in days from two days a step on; a run of months had one for every day, over each other. Large values on an axis are written `2 M`, not `2.00e+6`.
+- **A dashboard with a name of its own** makes its series for each row of a config (`for`) in the run view too; only the shared one did. A chart with a title and one signal shows the title.
+- **The runs of a copied project are kept** beside those of the original: a run's id is made of the project too, so the ids of runs change once with this version.
+- **A question to the live rows can change nothing**: it runs in a transaction that only reads, and the check of its words no longer overlooks a statement behind a `$` or `INSERT OR REPLACE`.
+- Undo is ready at once when the Files tab says that a file or a folder was deleted, moved or copied.
+- Saving the tags, a note or the protection of a dataset leaves its page as it is: a chart that is drawn and a file that was exported stay.
+- The report of a study or a forecast that is read again and is the same stays as it is: what was said below a button, what is typed and what is folded open are kept.
+- A sentence of a story that is changed on its page takes the numbers it no longer has out of the file, and one with a number that the step does not have is refused before it is written.
+- A story is read from the run that is kept, and its scenario is not run again for each reading.
+- A comparison and a story answer with the id of a run that was asked for by its name, so a link can be made of them.
+- Renaming a config follows references that name it by a part of its dotted name.
+- The page of a study, a forecast or a network takes what its own form or import wrote where it stands, and is not made anew: a form opened or an answer given meanwhile stays.
+- What is typed in the form of a study or a forecast while it is being saved stays, and Run is there again when the list shows what was made.
+- The Files tab keeps the plan of a move, a question and a button that waits for its second click when the files of the project are read again meanwhile.
+- A view of a run that goes on asks again when the server could not be reached for a moment.
+- A condition of a scenario that compares with a text holds in a run of any length.
+- **A diagram was taken for changed when another project was opened**, with an empty text that a later save would have written. A sentence of a story that is being written stays when an answer arrives meanwhile.
+- A person who presses a button twice is not told to stop repeating a call; that advice is for an assistant.
+- A compile error in the model editor names the file edited, not `model.mo`; charts drawn without a grouping show the signals' units; the dataset import form offers `signals`, the columns to take; a time field of a form is labelled `from`, not `from_ns`; opening an example asks for no missing file; an example value in the New dialog reads "e.g. ...".
+- The warning that a file changed under typed text sits above the editor, not inside it; after "Discard my text" the editor follows the file again, so a later change is not written over; saving while typing on raises no false warning; a queued prompt sent by hand that cannot be sent stays in the queue.
+- A queued prompt is sent once, and stays in the queue also when the server refuses it; choosing "(my own)" closes the model, so no save writes the scratch text over it; the Help page's runs name the model's file.
+- "Stop, then send" sends that prompt only (the one after it went at the same time and was refused); a prompt refused after another chat was opened stays in sight; "(my own)" keeps its Tests tab and Undo.
+- Another writer's change is told also when it matches words once typed here; "(my own)" text comes back on returning to it; a prompt that cannot be sent keeps its place in the queue; a double click on a queued prompt sends it once.
+- A save from the editors or the source view is not taken for another writer's change while the page reads the file again; "(my own)" keeps its class name.
+- **The numbers of a run are taken from every logged row**, not from 1000 samples: `run_what_if`, `summarize_run`, `compare_runs` and `sensitivity` could miss a short peak, so their answers can differ from before.
+- **A run that begins after the end of its recording is refused**; it silently kept the last row.
+- **A workflow's `call: http` works on a server**; it was always refused.
+- **A workflow that is switched off** no longer runs a start that was waiting for its job, and one that saves a scenario no longer waits for a check that waits for it.
+- **An open file's page follows a change made elsewhere** for every kind of file.
+- **An entity of any kind can be renamed**; a transform was refused with "has no main file".
+- **Workflow and rules files are part of a project's ZIP, its copies and new projects from a template**; they were left out.
+- **Test of a source** reads a slow device once; it went on for 10 seconds. A recording counts a row when it is in the file.
+- `run_what_if` and `sensitivity` take the parameters of Modelica models.
+- **Text typed and not saved could overwrite a newer version of its file**: typed text given back after a tool, the assistant or another program changed the file now says so above the box, with a button to show the file's text, and sending a message to the assistant saves nothing until that is settled.
+- A queued assistant prompt that cannot be sent stays in the queue; the Agent tools tab keeps an input typed over the example; "Run now" on a workflow an event starts gives `null`, not an empty text, for data not filled in, so the workflow's defaults apply; the event box keeps the focus while the screen is drawn again; a plug-in whose call outside a run step trapped is not used again.
+- The developer web build (`make weavesim-dev-web`) loads models again: the engine's math functions have names of their own, and the linker no longer accepts duplicate symbols.
+- Settings, Backends: a button pressed while the list was being read again keeps its answer, and a card no longer shows the word `null`.
+- The project tree is moved over with the arrow keys, Home and End, and keeps the focus when it redraws; a write refused in a project without the package layout says what to change.
+- Tool descriptions no longer name a `[web]` table that projects do not have.
+- The Sources tab makes a simulated device from a source; a dataset import names the row whose value is no number.
+- A new rule says at once when no source has its signal; the assistant's Send is off while a question is on its way; a new model or scenario is not put in a doubled folder.
+- The Data and Archive lists show a run's time as seconds, not a date in 1970, and no column is cut off.
+- A tool form's help is cut at the end of a sentence or a word.
+- The model editor works nothing out from settings the model refuses, and a curve with no unit has no empty brackets.
+- **A misspelt table or key in a Field data mapping is refused** with the ones it takes, instead of being ignored.
+- **Values in the examples' own diagram symbols are readable in the dark theme** (Solar Pump, Sail, the motion rig).
+- **The header tells of ended jobs for the open project only,** and successful ones are one line with how many more.
+- **Projects with one title are told apart** in the Project list by their folder names, and Run in a project with no scenario says there is none.
+- **A chart of a constant value has ticks that differ,** and Summary shows what the scenario's `[summary]` computed when the dashboard lists no summary rows.
+- **`generate_block` builds when it is run through `call_tool`** over HTTP MCP and REST, as a client of the basic profile has to; it answered `needs-server`.
+- **The welcome card no longer calls the example projects read only,** a refused path that starts with `project/<name>/` is told to drop it, and messages name the Orchestration tab as the page does.
+- **Live data says when the recorder keeps nothing** (no channel has `record_every_ms`), and no longer points at the removed `[web]` settings.
+- **Each Archive form has its own field ids,** so a label names the field of its form.
+- **A source, shadow or sim file with inline tables can be saved from the page,** and a file that is not TOML is refused with its line and reason.
+- **Connect with a file sink runs:** the workflow it writes names the file and adds each message to it.
+- **Live data:** a source card's heading is a row again (the page header's style no longer reaches into cards), the shadow example shows a path of the package layout, and Record and Stop are not offered for a shadow that has ended.
+- **A workflow from a template can be tried:** one an event starts has a box for the event's data; a copied template takes the project's name as its namespace; an empty value is said once ("not null").
+- **Agent tools offers inputs that work:** the tool's own keys and the open project's files, and it lists only that project's files. The Workflows lists use the height when no file is open.
+- **The Map no longer reports broken connections that are not broken:** a scenario's C component types and bare `.mo` models are found, and the sentence says the noun once.
+- **What "+ New" makes is complete:** a new Modelica model passes its saved test and its ports have descriptions, a new group of models exposes its one component's ports and so loads, and a new scenario is described and listed as unfinished (a warning) until it has a component.
+- **Text typed in an editor and not saved is kept** while something else is opened; the header says how many files are not saved, and the browser asks before the page closes. It was thrown away, under "All changes saved".
+- **A run no longer fails with `WebAssembly.Instance(): Out of memory`** after many runs in one tab: the instances of C components are used again, each with a new memory.
+- **Over MCP, a new or copied project is named by its address** (`/mcp/<name>`), not by a `use_project` that the connection does not have, and `copy_project` with `dry_run` makes nothing (it made the copy).
+- **A walker walks.** A copy of `water_body` with `walker` 1 is denser than water unless told otherwise, and its cruise thrust overcomes the friction of the floor (before, and in the removed `create_body_model`, it stayed where it was).
+- **`set_value` refuses a value that goes on to the next line** instead of replacing its first line only, and sets a parameter declared after another on one line.
+- **A ready model refuses a count that is not a whole number in range** (`N` and `M` from the template's least, a mesh up to 2500 points, `NJ` and `NF` up to 32), and takes a shape's size as the usual value of its input.
+- **The 3-D model of the New dialog is one step:** one Undo takes the model, its demo scenario and its view back, a refused step leaves no files, and a typed size is kept without a scenario.
+- **A change of several files in the page keeps what it has made** when it reads a file that is not there.
+- **Typing a login is not interrupted** when the discovery panel is drawn again: the cursor stays in the field (before, the next keys went nowhere, and Save could send an empty login).
+- **`set_value` replaces the whole value.** On a parameter declared with an expression (`V = 4 / 3 * pi * …`) it replaced only the first number of it, so the model got another value than the one asked for, without a word.
+- **The saved tests of a copy of a ready model hold** when the copy changes a parameter (gravity, the water body's volume, mass, drag and tank, the rigid body's drag); `pi` of the shapes is a constant, no longer a parameter.
+- **A `call_tool` with a key beside `name` and `input` is refused.** For the tools it routes by name the key was dropped, so a `dry_run` put there made the change.
+- **A time that a `csv_tail` source cannot read is told and counted.** It was silently replaced by the time the line was read, and a spreadsheet serial was taken for seconds after 1970.
+- **A table or map block gets all the rows its query returned**; a large answer was cut to 20 rows on its way to the page.
+- **A large file or replay no longer holds the live sources**: a `csv_tail` file is read in pieces (200,000 rows: 0.45 s, before 5.8 s), a replay reads a piece at a time (30,000 rows: about 3 s, before 88 s), and a restart does not record the same rows again.
+- **Arrange keeps the page where it is when one block is moved or resized**, including the charts the page makes by itself, and what is shown while dragging is what the drop writes.
+- **No container of the repository's scripts writes files as root** in a folder of yours.
+
+### Known issues
+- A scenario saved with **Save to project** can still count as unsaved, and a later change from outside can be written over.
+- The assistant: queued prompts can disappear after switching chats and back, and a refused prompt can still show as sent.
+- The City weather example shows model warnings, and "now 0°" on its map when it has no measured value.
+- Not tried: `weavesim connect` over a real SSH connection, `weavesim.cmd` on Windows, and reaching the page from a second physical machine.
+
 ## [0.10.0] - 2026-12-15
 
 An update of 0.9.0 (`weavesim update`). **It adds; nothing was removed or renamed in the file formats or the tools**: a project of 0.9.0 opens as it is. The one rule that is new for existing files is under *Changed*.
