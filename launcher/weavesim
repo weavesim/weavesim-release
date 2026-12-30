@@ -42,7 +42,8 @@ while [ $# -gt 0 ]; do
     --view-port) shift; VIEWPORT=${1:?--view-port needs a number} ;;
     --view-host) shift; VIEWHOST=${1:?--view-host needs an address} ;;
     -h|--help|help) CMD=help ;;
-    up|stop|status|logs|update|check|rollback|url|version|mcp|mcp-config) CMD=$1 ;;
+    up|stop|status|logs|update|check|rollback|url|key|version|mcp|mcp-config) CMD=$1 ;;
+    new) KEYNEW=1 ;;
     connect|disconnect) CMD=$1; case "${2:-}" in ""|-*) ;; *) HOSTARG=$2; shift ;; esac ;;
     *) echo "platform: unknown option or command: $1 (weavesim help)" >&2; exit 2 ;;
   esac
@@ -61,6 +62,33 @@ if [ -n "${WEAVESIM_IMAGE_NAME:-}" ]; then IMG=$WEAVESIM_IMAGE_NAME; fi
 [ -n "$BASE" ] && IMAGE="$BASE/$IMG:$TAG" || IMAGE="$IMG:$TAG"
 UIDGID="$(id -u):$(id -g)"
 BIND=127.0.0.1; [ $OPEN = 1 ] && BIND=0.0.0.0
+# --open: other machines, over TLS (the server is told: WEAVESIM_NETWORK). Signing in is always needed: the link carries the volume's access key.
+# (the server is told the port outside, for the link it prints; and for other machines the names this one has, for its certificate)
+NET_ARGS="-e WEAVESIM_PUBLIC_PORT=$PORT"
+if [ $OPEN = 1 ]; then
+  # (not the IPv6 addresses, which a system replaces from day to day; a name or address given in WEAVESIM_TLS_NAMES is added)
+  NAMES=$( { echo "${WEAVESIM_TLS_NAMES:-}"; hostname; hostname -I; } 2>/dev/null | tr -s ' ,\n' '\n' | grep -v -e : -e '^$' | tr '\n' ',' )
+  NET_ARGS="$NET_ARGS -e WEAVESIM_NETWORK=1 -e WEAVESIM_TLS_NAMES=$NAMES"
+fi
+of_running() {   # a container that exists says its own folder, port and door, whatever this command was given (--volume, --port and --open belong to the up that made it)
+  RUNNING_ENV=""; [ -n "$RT" ] && RUNNING_ENV=$($RT container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$NAME" 2>/dev/null || true)
+  r_v=$(printf '%s\n' "$RUNNING_ENV" | sed -n 's/^WEAVESIM_VOLUME_HOST=//p' | head -1)
+  r_p=$(printf '%s\n' "$RUNNING_ENV" | sed -n 's/^WEAVESIM_PUBLIC_PORT=//p' | head -1)
+  [ -n "$r_v" ] && VOLUME=$r_v
+  # (a container made before it was told: the engine knows which port is published)
+  if [ -z "$r_p" ] && [ -n "$RUNNING_ENV" ]; then r_p=$($RT port "$NAME" 9091/tcp 2>/dev/null | head -1 | sed 's/.*://'); fi
+  case "$r_p" in *[!0-9]*) r_p="" ;; esac
+  [ -n "$r_p" ] && PORT=$r_p
+  return 0
+}
+address() {   # the link that signs a browser in: https when the container that runs was started for other machines
+  of_running
+  a_s=http
+  if [ -n "$RUNNING_ENV" ]; then printf '%s\n' "$RUNNING_ENV" | grep -q '^WEAVESIM_NETWORK=1' && a_s=https
+  elif [ $OPEN = 1 ]; then a_s=https; fi
+  a_k=$(cat "$VOLUME/.platform/access-key" 2>/dev/null || true)
+  echo "$a_s://127.0.0.1:$PORT${a_k:+/#key=$a_k}"
+}
 # --view-port N: a second port that serves share links (view-only dashboards) and nothing else (docs/prd-shared-dashboards.md). Inside the container it is 9092 and listens on every interface of the container;
 # on this machine it is N, on 127.0.0.1 unless --view-host says another address (0.0.0.0: everyone who can reach this machine can open a share link, and needs its token)
 VIEW_ARGS=""
@@ -102,7 +130,8 @@ usage() {
   row "stop" "stop it and remove the container; your projects stay in their folder"
   row "status" "running or not, image, address, health, Claude Code mounted or not"
   row "logs" "the container's log"
-  row "url" "print the address"
+  row "url" "print the link that signs a browser in"
+  row "key [new]" "print the access key; new: another one, which signs every browser out"
   row "version" "print the version of the image"
   row "update" "install the newest release (builds it, switches, undoes it if unhealthy)"
   row "check" "say if a newer release exists and what it asks (or: update --check)"
@@ -119,7 +148,7 @@ usage() {
   row "--volume DIR" "the projects folder (default ~/weavesim-projects)"
   row "--port N" "the port on this machine (default 9091)"
   row "--tag T" "the image's tag (default latest)"
-  row "--yes" "update: say yes to what a release asks (an interface, a migration, tools)"
+  row "--yes" "update: say yes to what a release asks (an interface, tools)"
   row "--patch-only" "update: only a patch release of the one installed"
   row "--to X.Y.Z" "update: that release, not the newest"
   row "--no-snapshot" "update: do not copy .platform first"
@@ -132,7 +161,7 @@ usage() {
   row "--remove-timer" "take that timer away"
   row "--remote-port N" "connect: the port of the weavesim on the other machine (default 9091)"
   row "--no-ask" "connect: ssh asks nothing (no password or question): for scripts"
-  row "--open" "also reach it from other machines (page only; read the warning)"
+  row "--open" "also reach it from other machines (TLS; signing in as always)"
   row "--view-port N" "also serve share links (view-only dashboards) on port N"
   row "--view-host ADDR" "the address of that port (default 127.0.0.1; 0.0.0.0: every machine)"
   row "--claude" "let the assistant use YOUR Claude Code: mounts the claude program"
@@ -171,10 +200,18 @@ conn_close() {   # conn_close <key> <host>
   ssh -S "$CONNDIR/$1.sock" -O exit -- "$2" >/dev/null 2>&1 || true
   rm -f "$CONNDIR/$1.sock" "$CONNDIR/$1.host" "$CONNDIR/$1.port"
 }
-conn_answers() {   # does the weavesim answer at http://127.0.0.1:$1/health? (with neither curl nor wget it cannot be asked: yes)
-  if command -v curl >/dev/null 2>&1; then curl -fsS -m 5 "http://127.0.0.1:$1/health" >/dev/null 2>&1
-  elif command -v wget >/dev/null 2>&1; then wget -q -T 5 -O /dev/null "http://127.0.0.1:$1/health" >/dev/null 2>&1
-  else return 0; fi
+conn_answers() {   # does the weavesim answer at port $1 of this machine? CONN_SCHEME says how: http, or https for one started with --open (its certificate is its own, and ssh already proves who it is). With neither curl nor wget it cannot be asked: yes
+  CONN_SCHEME=http
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsS -m 5 "http://127.0.0.1:$1/health" >/dev/null 2>&1 && return 0
+    curl -fsSk -m 5 "https://127.0.0.1:$1/health" >/dev/null 2>&1 && { CONN_SCHEME=https; return 0; }
+    return 1
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q -T 5 -O /dev/null "http://127.0.0.1:$1/health" >/dev/null 2>&1 && return 0
+    wget -q -T 5 --no-check-certificate -O /dev/null "https://127.0.0.1:$1/health" >/dev/null 2>&1 && { CONN_SCHEME=https; return 0; }
+    return 1
+  fi
+  return 0
 }
 do_connect() {
   H=$HOSTARG
@@ -184,7 +221,8 @@ do_connect() {
   K=$(conn_key "$H")
   mkdir -p "$CONNDIR"; chmod 700 "$CONNDIR" 2>/dev/null || true
   if conn_open "$K" "$H"; then
-    echo "already connected to $H: http://127.0.0.1:$(cat "$CONNDIR/$K.port" 2>/dev/null) (weavesim disconnect $H closes it)"; exit 0
+    cp_=$(cat "$CONNDIR/$K.port" 2>/dev/null); conn_answers "$cp_" || CONN_SCHEME=http
+    echo "already connected to $H: $CONN_SCHEME://127.0.0.1:$cp_ (weavesim disconnect $H closes it)"; exit 0
   fi
   rm -f "$CONNDIR/$K.sock" "$CONNDIR/$K.host" "$CONNDIR/$K.port"
   ERR="$CONNDIR/$K.err"; p=$PORT; last=$((PORT + 19)); [ $PORT_SET = 1 ] && last=$PORT
@@ -208,7 +246,17 @@ do_connect() {
     echo "platform: connect: the tunnel to $H opened, but nothing answers at port $RPORT over there. Start it on that machine (weavesim up), or give its port with --remote-port N. The tunnel is closed." >&2
     exit 1
   fi
-  echo "connected to $H: open http://127.0.0.1:$p in your browser (the weavesim of $H; your projects are on $H)."
+  echo "connected to $H: open $CONN_SCHEME://127.0.0.1:$p in your browser (the weavesim of $H; your projects are on $H)."
+  # the link that signs in: the key of that machine is asked over the connection that is open (whoever has this ssh login can read it anyway); shown only when it looks like a key
+  # shellcheck disable=SC2016
+  AK=$(ssh -S "$CONNDIR/$K.sock" $BATCH -- "$H" 'PATH="$PATH:$HOME/.local/bin:$HOME/bin" weavesim key' 2>/dev/null | tr -d ' \r\n') || AK=""
+  case "$AK" in *[!0-9a-f]*) AK="" ;; esac
+  if [ "${#AK}" = 64 ]; then
+    echo "To sign in (once for each browser), open this link; treat it like a password:"
+    echo "  $CONN_SCHEME://127.0.0.1:$p/#key=$AK"
+  else
+    echo "To sign in, use the access key of that machine: run  weavesim key  there."
+  fi
   echo "weavesim disconnect $H closes it. It stays open until then, or until the network is lost for about 90 seconds."
 }
 do_disconnect() {
@@ -233,19 +281,27 @@ case "$CMD" in
   connect) do_connect ;;
   disconnect) do_disconnect ;;
   version) $RT run --rm "$IMAGE" version ;;
-  url) echo "http://127.0.0.1:$PORT" ;;
+  url) address ;;
+  key)
+    of_running
+    if [ "${KEYNEW:-0}" = 1 ]; then
+      if running; then $RT exec "$NAME" /app/bin/weavesim key new >/dev/null || exit 1; else rm -f "$VOLUME/.platform/access-key"; echo "a new key is made at the next start."; exit 0; fi
+      echo "a new key was made: every browser is signed out. The link:"; address
+    else
+      cat "$VOLUME/.platform/access-key" 2>/dev/null && echo || { echo "platform: no key yet: weavesim up makes it" >&2; exit 1; }
+    fi ;;
   up)
-    if running; then echo "weavesim is already running ($(image_of)): http://127.0.0.1:$PORT (weavesim stop first to change image)"; exit 0; fi
-    mkdir -p "$VOLUME"
+    if running; then echo "weavesim is already running ($(image_of)): $(address) (weavesim stop first to change its image or options)"; exit 0; fi
+    mkdir -p "$VOLUME/.platform"  # a folder with .platform and no project of its own is a volume: the client chooses the project (use_project)
     exists && $RT rm "$NAME" >/dev/null
     # shellcheck disable=SC2046
     # the engine's own message is kept: a port that is already in use is told in words, and the container it left behind is removed
     RUNOUT=$( {
       if [ "$RT" = podman ]; then
         # (Podman drops the image's HEALTHCHECK when it builds, so the check is given here)
-        $RT run -d --init --name "$NAME" --restart unless-stopped --health-cmd "/app/bin/weavesim health" --health-interval 10s --health-timeout 5s --health-start-period 10s $(secure) -p "$BIND:$PORT:9091" -v "$VOLUME:/workspace" -e "WEAVESIM_VOLUME_HOST=$VOLUME" $CLAUDE_ARGS $VIEW_ARGS "$IMAGE" >/dev/null
+        $RT run -d --init --name "$NAME" --restart unless-stopped --health-cmd "/app/bin/weavesim health" --health-interval 10s --health-timeout 5s --health-start-period 10s $(secure) -p "$BIND:$PORT:9091" -v "$VOLUME:/workspace" $NET_ARGS -e "WEAVESIM_VOLUME_HOST=$VOLUME" $CLAUDE_ARGS $VIEW_ARGS "$IMAGE" >/dev/null
       else
-        $RT run -d --init --name "$NAME" --restart unless-stopped $(secure) -p "$BIND:$PORT:9091" -v "$VOLUME:/workspace" -e "WEAVESIM_VOLUME_HOST=$VOLUME" $CLAUDE_ARGS $VIEW_ARGS "$IMAGE" >/dev/null
+        $RT run -d --init --name "$NAME" --restart unless-stopped $(secure) -p "$BIND:$PORT:9091" -v "$VOLUME:/workspace" $NET_ARGS -e "WEAVESIM_VOLUME_HOST=$VOLUME" $CLAUDE_ARGS $VIEW_ARGS "$IMAGE" >/dev/null
       fi
     } 2>&1 >/dev/null ) || {
       case "$RUNOUT" in
@@ -260,7 +316,9 @@ case "$CMD" in
     until [ "$($RT container inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null)" = healthy ] || [ $i -ge 60 ]; do i=$((i+1)); sleep 1; done
     if [ "$($RT container inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null)" != healthy ]; then echo "platform: it did not become healthy in 60 s: weavesim logs" >&2; exit 1; fi
     echo "weavesim $($RT run --rm "$IMAGE" version | sed 's/^weavesim //') ($IMAGE) is running."
-    echo "Open http://127.0.0.1:$PORT in your browser. Your projects are in $VOLUME."
+    echo "Open this link in your browser (it signs you in; weavesim url prints it again):"
+    echo "  $(address)"
+    echo "Your projects are in $VOLUME."
     if [ $CLAUDE = 1 ]; then
       echo "WARNING: --claude mounts your Claude Code sign-in folder ($CDIR) into the container, read and write, and the program $CBIN read-only. Anything that runs in the container can read that sign-in. Only the assistant's bridge uses it, and only when you ask a question with the backend set to bridge; the weavesim's own code never opens those files. Without --claude nothing of yours is mounted but the projects folder."
     fi
@@ -269,12 +327,13 @@ case "$CMD" in
       case "$VIEWHOST" in 127.0.0.1|localhost|::1) ;; *) echo "WARNING: --view-host $VIEWHOST publishes port $VIEWPORT to other machines, with no encryption: put a TLS proxy in front of it before it is used outside a trusted network." >&2 ;; esac
     fi
     if [ $OPEN = 1 ]; then
-      echo "WARNING: --open publishes port $PORT on every network interface of this machine. Other machines can load the page. The server refuses API requests that do not come from this machine, so they cannot change your projects, and there is no encryption: for a shared server put your own TLS proxy in front (docs/install.md)."
+      echo "Other machines: the same link with this machine's name or address in place of 127.0.0.1. It is https; with the certificate the server made, the browser warns once (weavesim logs shows its fingerprint)."
+      echo "Anyone who has the link has full control over your projects: share it as you would a password (weavesim key new replaces it)."
     else
       echo "It answers on this machine only. (weavesim --open up: reach it from other machines.)"
     fi ;;
   stop) if exists; then $RT stop "$NAME" >/dev/null && $RT rm "$NAME" >/dev/null && echo "weavesim is stopped. Your projects are still in $VOLUME."; else echo "weavesim is not running."; fi ;;
-  status) if running; then echo "running: $(image_of), http://127.0.0.1:$PORT, health $($RT container inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null)$($RT container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$NAME" 2>/dev/null | grep -q '^WEAVESIM_CLAUDE_BIN=' && echo ', with your Claude Code mounted')"; else echo "not running"; fi ;;
+  status) if running; then echo "running: $(image_of), $(address | sed 's/#.*//'), health $($RT container inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null)$($RT container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$NAME" 2>/dev/null | grep -q '^WEAVESIM_CLAUDE_BIN=' && echo ', with your Claude Code mounted')"; else echo "not running"; fi ;;
   logs) $RT logs "$NAME" ;;
   timer)
     # a daily unattended update: `weavesim --auto update` run by the system's own scheduler (docs/prd-release-and-update.md, 6.3). It installs a patch or a security release that asks nothing, only while the
@@ -370,9 +429,10 @@ case "$CMD" in
     # shellcheck disable=SC2046,SC2086
     $RT run --rm --user "$UIDGID" --group-add "$SGID" $PODMAN_ARGS -v "$SOCK:/var/run/docker.sock" -v "$VOLUME:/workspace" -v "$HOME/.cache/platform:/cache" -e "WEAVESIM_NAME=$NAME" $MANIFEST_ARGS $FILES_ARGS $NAME_ARGS "$INSTALLER" "$CMD" $( [ $TOOLS = 1 ] && echo --tools ) $INSTARGS ;;
   mcp)
-    mkdir -p "$VOLUME"
+    mkdir -p "$VOLUME/.platform"  # a folder with .platform and no project of its own is a volume: the client chooses the project (use_project)
     # shellcheck disable=SC2046
     exec $RT run -i --rm $(secure) --network none -v "$VOLUME:/workspace" "$IMAGE" mcp ;;
   mcp-config)
+    mkdir -p "$VOLUME/.platform"
     printf '{\n  "mcpServers": {\n    "weavesim": {\n      "command": "%s",\n      "args": ["run", "-i", "--rm", "--read-only", "--tmpfs", "/tmp:exec", "--cap-drop", "ALL", "--network", "none", "-u", "%s", "-v", "%s:/workspace", "%s", "mcp"]\n    }\n  }\n}\n' "$RT" "$UIDGID" "$VOLUME" "$IMAGE" ;;
 esac
